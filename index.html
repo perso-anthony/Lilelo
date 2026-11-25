@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lilélo</title>
+<meta name="description" content="Lilélo, ma petite boutique Vinted : articles, ventes, marges et pertes.">
+<meta name="theme-color" content="#ffe4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2a1f2e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lilélo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff0f6; --bg2:#ffe4f1; --card:#ffffff; --text:#4a3550; --muted:#9a7fa3;
+  --pink:#ff7eb6; --pink-d:#f0609e; --lilac:#b9a6ff; --border:#ffc6df;
+  --soft:#fff6fa; --loss:#f0507e; --gain:#2fb894; --gain-bg:#e3f8f1; --loss-bg:#ffe6ee;
+  --shadow:0 6px 18px rgba(255,126,182,.18);
+  --round:'Fredoka',ui-rounded,'SF Pro Rounded','Nunito',system-ui,sans-serif;
+  --body:'Nunito',ui-rounded,'SF Pro Rounded',system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#221a27; --bg2:#2a1f2e; --card:#33263a; --text:#f8e9f3; --muted:#c7a9cf;
+    --border:#5a3c5e; --soft:#3b2c42; --loss:#ff7a9c; --gain:#6fe0bd; --gain-bg:#1f3b34; --loss-bg:#4a2533;
+    --shadow:0 6px 18px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; font-family:var(--body); color:var(--text); font-size:16px; line-height:1.4;
+  background:var(--bg);
+  background-image:radial-gradient(circle at 12% 8%, var(--bg2) 0 90px, transparent 91px),
+                   radial-gradient(circle at 92% 30%, var(--bg2) 0 70px, transparent 71px);
+  background-attachment:fixed;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+}
+.wrap{max-width:720px; margin:0 auto; padding:16px}
+h1,h2,h3{font-family:var(--round); margin:0}
+header.top{text-align:center; padding:8px 0 14px}
+header.top h1{font-size:34px; color:var(--pink); letter-spacing:.5px}
+header.top p{margin:2px 0 0; color:var(--muted); font-weight:600}
+.banner{background:#ff4d6d; color:#fff; border-radius:18px; padding:12px 14px; margin-bottom:14px; font-weight:700; display:none}
+.banner.show{display:block}
+.banner small{display:block; font-weight:600; opacity:.95; margin-top:4px}
+
+.card{background:var(--card); border:2px solid var(--border); border-radius:24px; padding:16px; box-shadow:var(--shadow); margin-bottom:16px}
+.card h2{font-size:21px; margin-bottom:12px; color:var(--pink)}
+
+/* Stats */
+.stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px}
+.stat{background:var(--card); border:2px solid var(--border); border-radius:22px; padding:12px 14px; box-shadow:var(--shadow); min-width:0}
+.stat .lbl{font-size:13px; color:var(--muted); font-weight:700}
+.stat .val{font-family:var(--round); font-size:22px; font-weight:600; margin-top:2px; overflow-wrap:anywhere}
+.stat .sub{font-size:13px; color:var(--muted); font-weight:600}
+.stat.big{grid-column:1/-1; text-align:center; padding:16px; background:linear-gradient(135deg,var(--card),var(--soft))}
+.stat.big .val{font-size:38px}
+.pos{color:var(--gain)} .neg{color:var(--loss)}
+
+/* Form */
+label.f{display:block; font-weight:700; font-size:14px; margin:12px 0 6px}
+input[type=text],input[type=number],input[type=search],select{
+  width:100%; font:inherit; color:var(--text); background:var(--soft); border:2px solid var(--border);
+  border-radius:16px; padding:11px 14px; outline:none; -webkit-appearance:none; appearance:none;
+}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--pink) 50%),linear-gradient(135deg,var(--pink) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%; background-size:6px 6px; background-repeat:no-repeat; padding-right:36px}
+input:focus,select:focus{border-color:var(--pink)}
+.photo-pick{display:flex; gap:12px; align-items:center}
+.photo-prev{width:84px; height:84px; border-radius:20px; border:2px dashed var(--border); background:var(--soft) center/cover no-repeat;
+  display:flex; align-items:center; justify-content:center; font-size:32px; flex:none}
+.photo-prev.has{border-style:solid; font-size:0}
+.qty{display:grid; grid-template-columns:repeat(5,1fr); gap:6px}
+.qty button{padding:10px 0}
+.qty button.on{background:var(--pink); color:#fff; border-color:var(--pink)}
+.qty-more{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:14px; font-weight:700; color:var(--muted)}
+.qty-more input{width:110px}
+.row{display:flex; gap:8px; flex-wrap:wrap}
+.row > *{flex:1 1 auto}
+
+button,.btn{
+  font:inherit; font-weight:800; color:var(--text); background:var(--soft); border:2px solid var(--border);
+  border-radius:16px; padding:10px 14px; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+button:active{transform:scale(.97)}
+button.primary{background:var(--pink); border-color:var(--pink); color:#fff}
+button.primary:active{background:var(--pink-d)}
+button.lilac{background:var(--lilac); border-color:var(--lilac); color:#fff}
+button.small{padding:7px 11px; font-size:14px; border-radius:13px}
+button.danger{color:var(--loss)}
+button:disabled{opacity:.45}
+.mt{margin-top:14px}
+.hint{font-size:13px; color:var(--muted); font-weight:600; margin-top:6px}
+
+/* Families */
+.fam{margin-bottom:22px}
+.fam-head{background:linear-gradient(135deg,var(--pink),var(--lilac)); color:#fff; border-radius:22px; padding:12px 16px; box-shadow:var(--shadow)}
+.fam-head h3{font-size:21px; display:flex; justify-content:space-between; gap:8px; align-items:baseline}
+.fam-head h3 span{font-size:14px; font-family:var(--body); font-weight:700; opacity:.95}
+.fam-nums{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px}
+.fam-nums div{background:rgba(255,255,255,.25); border-radius:14px; padding:6px 8px; font-size:12px; font-weight:700; min-width:0}
+.fam-nums b{display:block; font-family:var(--round); font-size:16px; font-weight:600; overflow-wrap:anywhere}
+.fam-empty{color:var(--muted); font-weight:600; text-align:center; padding:14px}
+
+.item{background:var(--card); border:2px solid var(--border); border-radius:22px; padding:12px; margin-top:10px; box-shadow:var(--shadow)}
+.item-top{display:flex; gap:12px}
+.item-ph{width:76px; height:76px; border-radius:18px; flex:none; background:var(--soft) center/cover no-repeat; border:2px solid var(--border);
+  display:flex; align-items:center; justify-content:center; font-size:30px}
+.item-ph.has{font-size:0}
+.item-info{flex:1; min-width:0}
+.item-info h4{margin:0; font-family:var(--round); font-size:18px; font-weight:600; overflow-wrap:anywhere}
+.item-info .meta{font-size:13px; color:var(--muted); font-weight:700}
+.pills{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+.pill{font-size:12px; font-weight:800; padding:3px 9px; border-radius:999px; background:var(--soft); border:1.5px solid var(--border)}
+.pill.pos{background:var(--gain-bg); border-color:transparent}
+.pill.neg{background:var(--loss-bg); border-color:transparent}
+.sales{font-size:13px; color:var(--muted); font-weight:600; margin-top:8px; overflow-wrap:anywhere}
+.sell{display:flex; gap:8px; margin-top:10px}
+.sell input{flex:1; min-width:0}
+.item-actions{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap}
+.item-actions button{flex:1 1 auto}
+.soldout{font-size:13px; font-weight:800; color:var(--gain); margin-top:10px; text-align:center}
+
+.famlist .fl{display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1.5px dashed var(--border)}
+.famlist .fl:last-child{border-bottom:0}
+.famlist .fl .n{flex:1; font-weight:700; min-width:0; overflow-wrap:anywhere}
+.famlist .fl .c{font-size:13px; color:var(--muted); font-weight:700}
+
+details.card > summary{list-style:none; cursor:pointer; font-family:var(--round); font-size:21px; color:var(--pink); font-weight:600}
+details.card > summary::-webkit-details-marker{display:none}
+details.card > summary::after{content:" ▾"; font-size:16px}
+details[open].card > summary{margin-bottom:10px}
+details[open].card > summary::after{content:" ▴"}
+
+.toast{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(30px);
+  background:var(--text); color:var(--card); padding:10px 18px; border-radius:999px; font-weight:800; opacity:0; transition:.25s; pointer-events:none;
+  max-width:calc(100% - 32px); text-align:center; z-index:9}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+footer{text-align:center; color:var(--muted); font-size:13px; font-weight:600; padding:8px 0 20px}
+@media (min-width:600px){
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .stat.big{grid-column:1/-1}
+  .qty{grid-template-columns:repeat(10,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>🌸 Lilélo 🎀</h1>
+    <p>ma petite boutique Vinted 🐰</p>
+  </header>
+
+  <div id="banner" class="banner">
+    ⚠️ Attention : ce navigateur n'enregistre pas tes données !
+    <small>Ouvre Lilélo dans Safari puis « Sur l'écran d'accueil ». En attendant, pense à exporter tes données avant de fermer.</small>
+  </div>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="card" id="formCard">
+    <h2 id="formTitle">🧸 Ajouter un article</h2>
+    <form id="form" autocomplete="off">
+      <label class="f">Photo</label>
+      <div class="photo-pick">
+        <div class="photo-prev" id="photoPrev">📷</div>
+        <div style="flex:1">
+          <button type="button" id="photoBtn" class="lilac">📸 Prendre / choisir une photo</button>
+          <button type="button" id="photoDel" class="small danger mt" style="display:none">Retirer la photo</button>
+          <input type="file" id="photoInput" accept="image/*" hidden>
+        </div>
+      </div>
+
+      <label class="f" for="name">Nom de l'article</label>
+      <input type="text" id="name" placeholder="ex. Robe fleurie 4 ans" required>
+
+      <label class="f" for="family">Famille</label>
+      <select id="family"></select>
+
+      <label class="f" for="buy">Prix d'achat (par pièce, €)</label>
+      <input type="text" id="buy" inputmode="decimal" placeholder="ex. 3,50">
+
+      <label class="f">Quantité achetée</label>
+      <div class="qty" id="qtyBtns"></div>
+      <div class="qty-more">11 et + : <input type="number" id="qtyMore" min="11" inputmode="numeric" placeholder="11"></div>
+
+      <div class="row mt">
+        <button type="submit" class="primary" id="submitBtn">💖 Ajouter l'article</button>
+        <button type="button" id="cancelEdit" style="display:none">Annuler</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="list"></section>
+
+  <details class="card" id="famCard">
+    <summary>🎀 Gérer mes familles</summary>
+    <div class="row">
+      <input type="text" id="newFam" placeholder="Nouvelle famille (ex. Jouets)">
+      <button type="button" class="primary" id="addFam" style="flex:none">Ajouter</button>
+    </div>
+    <div class="famlist mt" id="famList"></div>
+  </details>
+
+  <details class="card">
+    <summary>💾 Sauvegarde</summary>
+    <p class="hint" style="margin-top:0">Tes données restent sur ce téléphone. Exporte-les régulièrement (par exemple dans Fichiers ou par e-mail) pour ne rien perdre.</p>
+    <div class="row">
+      <button type="button" class="primary" id="exportBtn">📤 Exporter mes données</button>
+      <button type="button" class="lilac" id="importBtn">📥 Importer</button>
+      <input type="file" id="importInput" accept="application/json,.json,text/plain" hidden>
+    </div>
+    <p class="hint" id="saveInfo"></p>
+  </details>
+
+  <footer>Fait avec 💖 pour Lilélo</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- Données ---------- */
+let state = { families: [], items: [] };
+let editingId = null;
+let formPhoto = '';
+let formQty = 1;
+
+const $ = id => document.getElementById(id);
+const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+const fmt = n => euro.format(Math.round((n + Number.EPSILON) * 100) / 100);
+const fmtSigned = n => (n > 0.004 ? '+' : '') + fmt(n);
+const cls = n => n > 0.004 ? 'pos' : (n < -0.004 ? 'neg' : '');
+const pct = (m, ca) => ca > 0 ? Math.round(m / ca * 100) + ' %' : '–';
+const parseNum = v => { const n = parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : NaN; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const uid = () => 'a' + Date.now() + Math.random().toString(36).slice(2, 7);
+
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------- Calculs (section 3) ---------- */
+function calcItem(it){
+  const sold = it.sales.length;
+  const stock = Math.max(0, it.qty - sold);
+  const ca = it.sales.reduce((a, b) => a + b, 0);
+  const spent = it.qty * it.buy;
+  return { sold, stock, ca, spent, net: ca - spent, margin: ca - sold * it.buy, stockValue: stock * it.buy, qty: it.qty };
+}
+function sum(list){
+  const t = { sold:0, stock:0, ca:0, spent:0, net:0, margin:0, stockValue:0, qty:0 };
+  for (const it of list){ const c = calcItem(it); for (const k in t) t[k] += c[k]; }
+  return t;
+}
+
+/* ---------- Normalisation (import + chargement) ---------- */
+function normalize(raw){
+  const out = { families: [], items: [] };
+  if (!raw || typeof raw !== 'object') return out;
+  const fams = Array.isArray(raw.families) ? raw.families : [];
+  for (const f of fams){ const n = String(f ?? '').trim(); if (n && !out.families.includes(n)) out.families.push(n); }
+  const items = Array.isArray(raw.items) ? raw.items : [];
+  for (const r of items){
+    if (!r || typeof r !== 'object') continue;
+    const buy = parseNum(r.buy);
+    const qty = parseInt(r.qty, 10);
+    const sales = (Array.isArray(r.sales) ? r.sales : []).map(parseNum).filter(n => isFinite(n) && n >= 0);
+    const it = {
+      id: r.id ? String(r.id) : uid(),
+      name: String(r.name ?? '').trim() || 'Sans nom',
+      family: String(r.family ?? '').trim() || 'Sans famille',
+      buy: isFinite(buy) && buy >= 0 ? buy : 0,
+      qty: Math.max(isFinite(qty) && qty > 0 ? qty : 1, sales.length),
+      photo: typeof r.photo === 'string' && r.photo.startsWith('data:image') ? r.photo : '',
+      sales
+    };
+    if (!out.families.includes(it.family)) out.families.push(it.family);
+    out.items.push(it);
+  }
+  return out;
+}
+
+/* ---------- Stockage : IndexedDB (boutique / kv / "s") + localStorage ("lilelo") ---------- */
+let dbPromise = null;
+function openDB(){
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    try {
+      if (!('indexedDB' in window)) return reject(new Error('no idb'));
+      const req = indexedDB.open('boutique', 1);
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv'); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+      req.onblocked = () => reject(new Error('blocked'));
+    } catch (e) { reject(e); }
+  });
+  dbPromise.catch(() => { dbPromise = null; });
+  return dbPromise;
+}
+async function idbGet(){
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('kv', 'readonly');
+    const r = tx.objectStore('kv').get('s');
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+async function idbSet(v){
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(v, 's');
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+function lsGet(){ try { const s = localStorage.getItem('lilelo'); return s ? JSON.parse(s) : null; } catch { return null; } }
+function lsSet(json){ try { localStorage.setItem('lilelo', json); return true; } catch { return false; } }
+
+let saveTimer = null;
+function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 150); }
+async function doSave(){
+  const json = JSON.stringify(state);
+  let okIdb = false;
+  try { await idbSet(JSON.parse(json)); okIdb = true; } catch {}
+  const okLs = lsSet(json);
+  setBanner(!okIdb && !okLs);
+  $('saveInfo').textContent = (okIdb || okLs)
+    ? 'Enregistré sur ce téléphone ' + (okIdb && okLs ? '(double sauvegarde) ' : '') + '✓'
+    : 'Impossible d\'enregistrer ici : exporte tes données !';
+}
+function setBanner(show){ $('banner').classList.toggle('show', !!show); }
+
+async function load(){
+  let data = null;
+  try { data = await idbGet(); } catch {}
+  if (!data || !Array.isArray(data.items)) data = lsGet();
+  state = normalize(data || {});
+  // Test d'écriture : affiche le bandeau si rien ne peut être enregistré
+  let okLs = false;
+  try { localStorage.setItem('lilelo-test', '1'); localStorage.removeItem('lilelo-test'); okLs = true; } catch {}
+  let okIdb = false;
+  try { await openDB(); okIdb = true; } catch {}
+  setBanner(!okLs && !okIdb);
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
+}
+
+/* ---------- Rendu ---------- */
+function renderStats(){
+  const t = sum(state.items);
+  $('stats').innerHTML = `
+    <div class="stat big"><div class="lbl">💖 Résultat net</div><div class="val ${cls(t.net)}">${fmtSigned(t.net)}</div>
+      <div class="sub">ventes − tout ce que tu as dépensé (pertes comprises)</div></div>
+    <div class="stat"><div class="lbl">🌸 Marge sur les ventes</div><div class="val ${cls(t.margin)}">${fmtSigned(t.margin)}</div><div class="sub">${pct(t.margin, t.ca)}</div></div>
+    <div class="stat"><div class="lbl">🛍️ Chiffre d'affaires</div><div class="val">${fmt(t.ca)}</div><div class="sub">${t.sold} vendue${t.sold > 1 ? 's' : ''}</div></div>
+    <div class="stat"><div class="lbl">💸 Total dépensé</div><div class="val">${fmt(t.spent)}</div><div class="sub">${t.qty} pièce${t.qty > 1 ? 's' : ''} achetée${t.qty > 1 ? 's' : ''}</div></div>
+    <div class="stat"><div class="lbl">🧸 Stock restant</div><div class="val">${fmt(t.stockValue)}</div><div class="sub">${t.stock} pièce${t.stock > 1 ? 's' : ''}</div></div>`;
+}
+
+function renderFamilySelect(){
+  const sel = $('family');
+  const cur = sel.value;
+  sel.innerHTML = (state.families.length ? '' : '<option value="" disabled selected>Choisis ou crée une famille</option>')
+    + state.families.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('')
+    + '<option value="__new__">➕ Nouvelle famille…</option>';
+  if (cur && state.families.includes(cur)) sel.value = cur;
+  else if (state.families.length) sel.value = sel.dataset.last && state.families.includes(sel.dataset.last) ? sel.dataset.last : state.families[0];
+}
+
+function itemHTML(it){
+  const c = calcItem(it);
+  const ph = it.photo ? `<div class="item-ph has" style="background-image:url('${it.photo}')"></div>` : '<div class="item-ph">🎀</div>';
+  const sales = it.sales.length ? 'Ventes : ' + it.sales.map(fmt).join(' · ') : 'Pas encore de vente';
+  return `<div class="item" data-id="${esc(it.id)}">
+    <div class="item-top">${ph}
+      <div class="item-info">
+        <h4>${esc(it.name)}</h4>
+        <div class="meta">${fmt(it.buy)} / pièce · ${it.qty} achetée${it.qty > 1 ? 's' : ''} · ${c.sold} vendue${c.sold > 1 ? 's' : ''} · ${c.stock} en stock</div>
+        <div class="pills">
+          <span class="pill ${cls(c.net)}">Résultat ${fmtSigned(c.net)}</span>
+          <span class="pill ${cls(c.margin)}">Marge ${fmtSigned(c.margin)}${c.ca > 0 ? ' (' + pct(c.margin, c.ca) + ')' : ''}</span>
+          ${c.stock ? `<span class="pill">Stock ${fmt(c.stockValue)}</span>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="sales">${sales}</div>
+    ${c.stock > 0 ? `<div class="sell">
+        <input type="text" inputmode="decimal" placeholder="Prix vendu (€)" data-price aria-label="Prix vendu">
+        <button type="button" class="primary" data-act="sell">💸 Vendu</button>
+      </div>` : '<div class="soldout">✨ Tout est vendu ! ✨</div>'}
+    <div class="item-actions">
+      <button type="button" class="small" data-act="undo" ${c.sold ? '' : 'disabled'}>↩️ Annuler vente</button>
+      <button type="button" class="small" data-act="edit">✏️ Modifier</button>
+      <button type="button" class="small danger" data-act="del">🗑️ Suppr.</button>
+    </div>
+  </div>`;
+}
+
+function renderList(){
+  const html = state.families.map(f => {
+    const items = state.items.filter(i => i.family === f);
+    const t = sum(items);
+    return `<div class="fam">
+      <div class="fam-head">
+        <h3>🌸 ${esc(f)} <span>${items.length} article${items.length > 1 ? 's' : ''}</span></h3>
+        <div class="fam-nums">
+          <div>Résultat<b>${fmtSigned(t.net)}</b></div>
+          <div>Marge<b>${fmtSigned(t.margin)}</b>${t.ca > 0 ? pct(t.margin, t.ca) : ''}</div>
+          <div>Stock<b>${t.stock} pce${t.stock > 1 ? 's' : ''}</b>${fmt(t.stockValue)}</div>
+        </div>
+      </div>
+      ${items.length ? items.map(itemHTML).join('') : '<div class="fam-empty">Aucun article pour l\'instant 🐰</div>'}
+    </div>`;
+  }).join('');
+  $('list').innerHTML = html || '<div class="card fam-empty">Commence par créer une famille et ajouter ton premier article 🧸</div>';
+}
+
+function renderFamManager(){
+  $('famList').innerHTML = state.families.length ? state.families.map((f, i) => {
+    const n = state.items.filter(it => it.family === f).length;
+    return `<div class="fl" data-i="${i}">
+      <span class="n">${esc(f)}</span><span class="c">${n} art.</span>
+      <button type="button" class="small" data-fact="ren">✏️ Renommer</button>
+      <button type="button" class="small danger" data-fact="del">🗑️</button>
+    </div>`;
+  }).join('') : '<p class="hint">Aucune famille pour l\'instant.</p>';
+}
+
+function render(){ renderStats(); renderFamilySelect(); renderList(); renderFamManager(); }
+
+/* ---------- Familles ---------- */
+function addFamily(name){
+  const n = String(name ?? '').trim();
+  if (!n) return null;
+  const existing = state.families.find(f => f.toLowerCase() === n.toLowerCase());
+  if (existing){ toast('Cette famille existe déjà 🌸'); return existing; }
+  state.families.push(n); save(); toast('Famille « ' + n + ' » ajoutée 🎀');
+  return n;
+}
+$('addFam').onclick = () => { const n = addFamily($('newFam').value); if (n){ $('newFam').value = ''; render(); } };
+$('newFam').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('addFam').click(); } });
+
+$('famList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-fact]'); if (!b) return;
+  const i = +b.closest('.fl').dataset.i; const old = state.families[i];
+  if (b.dataset.fact === 'ren'){
+    const n = (prompt('Nouveau nom pour « ' + old + ' » :', old) || '').trim();
+    if (!n || n === old) return;
+    if (state.families.some((f, j) => j !== i && f.toLowerCase() === n.toLowerCase())) return toast('Ce nom existe déjà');
+    state.families[i] = n;
+    state.items.forEach(it => { if (it.family === old) it.family = n; });
+    save(); render(); toast('Famille renommée ✓');
+  } else {
+    const count = state.items.filter(it => it.family === old).length;
+    if (count){ alert('Impossible de supprimer « ' + old + ' » : elle contient encore ' + count + ' article' + (count > 1 ? 's' : '') + '. Déplace-les ou supprime-les d\'abord.'); return; }
+    if (!confirm('Supprimer la famille « ' + old + ' » ?')) return;
+    state.families.splice(i, 1); save(); render(); toast('Famille supprimée');
+  }
+});
+
+$('family').addEventListener('change', () => {
+  const sel = $('family');
+  if (sel.value === '__new__'){
+    const n = addFamily(prompt('Nom de la nouvelle famille :') || '');
+    if (n){ sel.dataset.last = n; render(); sel.value = n; }
+    else renderFamilySelect();
+  } else sel.dataset.last = sel.value;
+});
+
+/* ---------- Formulaire ---------- */
+function renderQty(){
+  $('qtyBtns').innerHTML = Array.from({ length: 10 }, (_, i) => i + 1)
+    .map(n => `<button type="button" data-q="${n}" class="${formQty === n ? 'on' : ''}">${n}</button>`).join('');
+  $('qtyMore').value = formQty > 10 ? formQty : '';
+}
+$('qtyBtns').addEventListener('click', e => { const b = e.target.closest('button[data-q]'); if (!b) return; formQty = +b.dataset.q; renderQty(); });
+$('qtyMore').addEventListener('input', () => {
+  const n = parseInt($('qtyMore').value, 10);
+  if (n >= 1){ formQty = n; document.querySelectorAll('#qtyBtns button').forEach(b => b.classList.toggle('on', +b.dataset.q === n)); }
+});
+
+function setPhoto(src){
+  formPhoto = src || '';
+  const p = $('photoPrev');
+  p.style.backgroundImage = formPhoto ? `url('${formPhoto}')` : '';
+  p.classList.toggle('has', !!formPhoto);
+  $('photoDel').style.display = formPhoto ? '' : 'none';
+}
+$('photoBtn').onclick = () => $('photoInput').click();
+$('photoDel').onclick = () => setPhoto('');
+$('photoInput').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try { setPhoto(await compress(f)); } catch { toast('Photo illisible 😿'); }
+});
+function compress(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 600; let w = img.naturalWidth, h = img.naturalHeight;
+      const r = Math.min(1, max / Math.max(w, h)); w = Math.round(w * r); h = Math.round(h * r);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', 0.72));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('img')); };
+    img.src = url;
+  });
+}
+
+function resetForm(){
+  editingId = null; formQty = 1;
+  $('name').value = ''; $('buy').value = '';
+  setPhoto(''); renderQty();
+  $('formTitle').textContent = '🧸 Ajouter un article';
+  $('submitBtn').textContent = '💖 Ajouter l\'article';
+  $('cancelEdit').style.display = 'none';
+}
+$('cancelEdit').onclick = resetForm;
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('name').value.trim();
+  const family = $('family').value;
+  const buy = parseNum($('buy').value);
+  const more = parseInt($('qtyMore').value, 10);
+  const qty = more >= 1 ? more : formQty;
+  if (!name) return toast('Donne un nom à l\'article 🌸');
+  if (!family || family === '__new__' || !state.families.includes(family)) return toast('Choisis une famille 🎀');
+  if (!isFinite(buy) || buy < 0) return toast('Indique le prix d\'achat 💶');
+  if (editingId){
+    const it = state.items.find(i => i.id === editingId);
+    if (it){
+      if (qty < it.sales.length) return toast('Quantité trop petite : ' + it.sales.length + ' déjà vendues');
+      Object.assign(it, { name, family, buy, qty, photo: formPhoto });
+      toast('Article modifié ✓');
+    }
+  } else {
+    state.items.push({ id: uid(), name, family, buy, qty, photo: formPhoto, sales: [] });
+    toast('Article ajouté 💖');
+  }
+  $('family').dataset.last = family;
+  save(); resetForm(); render();
+});
+
+/* ---------- Actions sur les articles ---------- */
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const card = b.closest('.item'); const it = state.items.find(i => i.id === card.dataset.id); if (!it) return;
+  const act = b.dataset.act;
+  if (act === 'sell'){
+    const inp = card.querySelector('[data-price]');
+    const p = parseNum(inp.value);
+    if (!isFinite(p) || p < 0) { inp.focus(); return toast('Tape le prix vendu 💸'); }
+    if (it.sales.length >= it.qty) return toast('Plus de stock pour cet article');
+    it.sales.push(p); save(); render(); toast('Vendu ' + fmt(p) + ' 🎉');
+  } else if (act === 'undo'){
+    if (!it.sales.length) return;
+    const p = it.sales.pop(); save(); render(); toast('Vente de ' + fmt(p) + ' annulée');
+  } else if (act === 'edit'){
+    editingId = it.id;
+    $('name').value = it.name; $('buy').value = String(it.buy).replace('.', ',');
+    $('family').value = it.family; formQty = it.qty; renderQty(); setPhoto(it.photo);
+    $('formTitle').textContent = '✏️ Modifier l\'article';
+    $('submitBtn').textContent = '💾 Enregistrer';
+    $('cancelEdit').style.display = '';
+    $('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (act === 'del'){
+    if (!confirm('Supprimer « ' + it.name + ' » ?')) return;
+    state.items = state.items.filter(i => i !== it);
+    if (editingId === it.id) resetForm();
+    save(); render(); toast('Article supprimé');
+  }
+});
+$('list').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('[data-price]')){ e.preventDefault(); e.target.closest('.item').querySelector('[data-act=sell]').click(); }
+});
+
+/* ---------- Export / import JSON ---------- */
+$('exportBtn').onclick = async () => {
+  const json = JSON.stringify(state, null, 1);
+  const d = new Date(); const pad = n => String(n).padStart(2, '0');
+  const fname = `lilelo-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+  const blob = new Blob([json], { type: 'application/json' });
+  try {
+    const file = new File([blob], fname, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })){
+      await navigator.share({ files: [file], title: 'Sauvegarde Lilélo' });
+      return toast('Sauvegarde partagée ✓');
+    }
+  } catch (err) { if (err && err.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Fichier téléchargé ✓');
+};
+$('importBtn').onclick = () => $('importInput').click();
+$('importInput').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const raw = JSON.parse(await f.text());
+    if (!raw || !Array.isArray(raw.items)) throw new Error('format');
+    const data = normalize(raw);
+    if (!confirm(`Importer ${data.items.length} article${data.items.length > 1 ? 's' : ''} et ${data.families.length} famille${data.families.length > 1 ? 's' : ''} ?\nTes données actuelles seront remplacées.`)) return;
+    state = data; resetForm(); save(); render(); toast('Données importées 🎉');
+  } catch { alert('Ce fichier ne ressemble pas à une sauvegarde Lilélo 😿'); }
+});
+
+/* ---------- Démarrage ---------- */
+window.addEventListener('pagehide', () => { if (saveTimer){ clearTimeout(saveTimer); lsSet(JSON.stringify(state)); doSave(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer){ clearTimeout(saveTimer); saveTimer = null; lsSet(JSON.stringify(state)); doSave(); } });
+
+load().then(() => { renderQty(); render(); });
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+})();
+</script>
+</body>
+</html>
