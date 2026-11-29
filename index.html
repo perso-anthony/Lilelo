@@ -67,13 +67,15 @@ header.top p{margin:2px 0 0; color:var(--muted); font-weight:600}
 
 /* Form */
 label.f{display:block; font-weight:700; font-size:14px; margin:12px 0 6px}
-input[type=text],input[type=number],input[type=search],select{
+input[type=text],input[type=number],input[type=search],input[type=date],select{
   width:100%; font:inherit; color:var(--text); background:var(--soft); border:2px solid var(--border);
   border-radius:16px; padding:11px 14px; outline:none; -webkit-appearance:none; appearance:none;
 }
 select{background-image:linear-gradient(45deg,transparent 50%,var(--pink) 50%),linear-gradient(135deg,var(--pink) 50%,transparent 50%);
   background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%; background-size:6px 6px; background-repeat:no-repeat; padding-right:36px}
 input:focus,select:focus{border-color:var(--pink)}
+input[type=date]{display:block; min-height:48px; text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
 .photo-pick{display:flex; gap:12px; align-items:center}
 .photo-prev{width:84px; height:84px; border-radius:20px; border:2px dashed var(--border); background:var(--soft) center/cover no-repeat;
   display:flex; align-items:center; justify-content:center; font-size:32px; flex:none}
@@ -101,7 +103,6 @@ button:disabled{opacity:.45}
 .hint{font-size:13px; color:var(--muted); font-weight:600; margin-top:6px}
 
 /* Families */
-.fam{margin-bottom:22px}
 .fam-head{background:linear-gradient(135deg,var(--pink),var(--lilac)); color:#fff; border-radius:22px; padding:12px 16px; box-shadow:var(--shadow)}
 .fam-head h3{font-size:21px; display:flex; justify-content:space-between; gap:8px; align-items:baseline}
 .fam-head h3 span{font-size:14px; font-family:var(--body); font-weight:700; opacity:.95}
@@ -109,6 +110,41 @@ button:disabled{opacity:.45}
 .fam-nums div{background:rgba(255,255,255,.25); border-radius:14px; padding:6px 8px; font-size:12px; font-weight:700; min-width:0}
 .fam-nums b{display:block; font-family:var(--round); font-size:16px; font-weight:600; overflow-wrap:anywhere}
 .fam-empty{color:var(--muted); font-weight:600; text-align:center; padding:14px}
+.fam-head{cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent}
+.fam-head:active{transform:scale(.99)}
+.fam-head:focus-visible{outline:3px solid var(--lilac); outline-offset:2px}
+.chev{display:inline-block; font-style:normal; margin-left:4px; transition:transform .2s}
+.fam.open .chev{transform:rotate(90deg)}
+.fam-body{display:none}
+.fam.open .fam-body{display:block}
+.fam{margin-bottom:14px}
+
+/* Recherche */
+.search{position:relative; margin-bottom:8px}
+.search input{padding-left:44px; background-color:var(--card); box-shadow:var(--shadow)}
+.search::before{content:"🔎"; position:absolute; left:15px; top:50%; transform:translateY(-50%); font-size:16px; pointer-events:none}
+.search-info{font-size:13px; color:var(--muted); font-weight:700; text-align:center; margin:0 0 12px; min-height:4px}
+
+/* Ventes datées */
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center}
+.chips .lbl{font-size:13px; color:var(--muted); font-weight:700}
+button.chip{font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; border-width:1.5px}
+button.chip.nodate{border-style:dashed; color:var(--muted)}
+
+/* Stats par mois */
+.years{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px}
+.years button.on{background:var(--pink); border-color:var(--pink); color:#fff}
+.month{background:var(--soft); border:2px solid var(--border); border-radius:20px; padding:12px; margin-top:10px}
+.month.total{background:linear-gradient(135deg,var(--pink),var(--lilac)); border-color:transparent; color:#fff}
+.month.total .mgrid div{background:rgba(255,255,255,.25)}
+.month.total .pos,.month.total .neg{color:#fff}
+.month-h{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-family:var(--round); font-size:18px; font-weight:600}
+.month-h small{display:block; font-family:var(--body); font-size:12px; font-weight:700; opacity:.8}
+.month-h .b{text-align:right; font-size:20px}
+.mgrid{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px}
+.mgrid div{background:var(--card); border-radius:14px; padding:7px 9px; font-size:12px; font-weight:700; min-width:0}
+.mgrid b{display:block; font-family:var(--round); font-size:16px; font-weight:600; overflow-wrap:anywhere}
+@media (min-width:600px){ .mgrid{grid-template-columns:repeat(4,1fr)} }
 
 .item{background:var(--card); border:2px solid var(--border); border-radius:22px; padding:12px; margin-top:10px; box-shadow:var(--shadow)}
 .item-top{display:flex; gap:12px}
@@ -166,6 +202,13 @@ footer{text-align:center; color:var(--muted); font-size:13px; font-weight:600; p
 
   <section class="stats" id="stats"></section>
 
+  <details class="card" id="monthCard">
+    <summary>📅 Stats par mois</summary>
+    <div class="years" id="years"></div>
+    <div id="months"></div>
+    <p class="hint">💸 <b>Achats</b> : ce que tu as payé pour les articles achetés ce mois-là. 🛍️ <b>Ventes</b> : ce que tu as encaissé. 🌸 <b>Marge</b> : ventes − prix d'achat des pièces vendues. 💖 <b>Bénéfice</b> : ventes − achats du mois.</p>
+  </details>
+
   <section class="card" id="formCard">
     <h2 id="formTitle">🧸 Ajouter un article</h2>
     <form id="form" autocomplete="off">
@@ -188,6 +231,9 @@ footer{text-align:center; color:var(--muted); font-size:13px; font-weight:600; p
       <label class="f" for="buy">Prix d'achat (par pièce, €)</label>
       <input type="text" id="buy" inputmode="decimal" placeholder="ex. 3,50">
 
+      <label class="f" for="date">Date d'achat</label>
+      <input type="date" id="date">
+
       <label class="f">Quantité achetée</label>
       <div class="qty" id="qtyBtns"></div>
       <div class="qty-more">11 et + : <input type="number" id="qtyMore" min="11" inputmode="numeric" placeholder="11"></div>
@@ -199,6 +245,8 @@ footer{text-align:center; color:var(--muted); font-size:13px; font-weight:600; p
     </form>
   </section>
 
+  <div class="search"><input type="search" id="search" placeholder="Rechercher un article…" aria-label="Rechercher un article" autocomplete="off" enterkeyhint="search"></div>
+  <p class="search-info" id="searchInfo"></p>
   <section id="list"></section>
 
   <details class="card" id="famCard">
@@ -234,6 +282,9 @@ let state = { families: [], items: [] };
 let editingId = null;
 let formPhoto = '';
 let formQty = 1;
+let query = '';
+const openFams = new Set();   // familles dépliées (pliées par défaut)
+let statYear = null;
 
 const $ = id => document.getElementById(id);
 const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
@@ -243,6 +294,22 @@ const cls = n => n > 0.004 ? 'pos' : (n < -0.004 ? 'neg' : '');
 const pct = (m, ca) => ca > 0 ? Math.round(m / ca * 100) + ' %' : '–';
 const parseNum = v => { const n = parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : NaN; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const validDate = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(new Date(v + 'T12:00:00'))) ? v : null;
+const toDate = v => new Date(v + 'T12:00:00');
+const shortDate = v => { const d = toDate(v); return d.toLocaleDateString('fr-FR', d.getFullYear() === new Date().getFullYear() ? { day:'numeric', month:'short' } : { day:'numeric', month:'short', year:'numeric' }); };
+const frDate = v => { const d = toDate(v); return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`; };
+const parseFrDate = v => {
+  const m = String(v || '').trim().match(/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{2}|\d{4})$/);
+  if (!m) return null;
+  const y = m[3].length === 2 ? 2000 + +m[3] : +m[3], mo = +m[2], d = +m[1];
+  const dt = new Date(y, mo - 1, d);
+  return (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) ? `${y}-${pad2(mo)}-${pad2(d)}` : null;
+};
+const monthName = k => { const s = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 1).toLocaleDateString('fr-FR', { month:'long' }); return s.charAt(0).toUpperCase() + s.slice(1); };
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
 const uid = () => 'a' + Date.now() + Math.random().toString(36).slice(2, 7);
 
 function toast(msg){
@@ -275,7 +342,10 @@ function normalize(raw){
     if (!r || typeof r !== 'object') continue;
     const buy = parseNum(r.buy);
     const qty = parseInt(r.qty, 10);
-    const sales = (Array.isArray(r.sales) ? r.sales : []).map(parseNum).filter(n => isFinite(n) && n >= 0);
+    // sales : liste de prix (format d'origine) ; saleDates : dates des ventes, même ordre (null = pas de date)
+    const rawDates = Array.isArray(r.saleDates) ? r.saleDates : [];
+    const pairs = (Array.isArray(r.sales) ? r.sales : []).map((v, i) => [parseNum(v), validDate(rawDates[i])]).filter(([n]) => isFinite(n) && n >= 0);
+    const sales = pairs.map(x => x[0]);
     const it = {
       id: r.id ? String(r.id) : uid(),
       name: String(r.name ?? '').trim() || 'Sans nom',
@@ -283,7 +353,9 @@ function normalize(raw){
       buy: isFinite(buy) && buy >= 0 ? buy : 0,
       qty: Math.max(isFinite(qty) && qty > 0 ? qty : 1, sales.length),
       photo: typeof r.photo === 'string' && r.photo.startsWith('data:image') ? r.photo : '',
-      sales
+      date: validDate(r.date),
+      sales,
+      saleDates: pairs.map(x => x[1])
     };
     if (!out.families.includes(it.family)) out.families.push(it.family);
     out.items.push(it);
@@ -370,6 +442,55 @@ function renderStats(){
     <div class="stat"><div class="lbl">🧸 Stock restant</div><div class="val">${fmt(t.stockValue)}</div><div class="sub">${t.stock} pièce${t.stock > 1 ? 's' : ''}</div></div>`;
 }
 
+function monthBuckets(){
+  const m = new Map();
+  const get = k => { if (!m.has(k)) m.set(k, { buy:0, pcs:0, ca:0, sold:0, margin:0 }); return m.get(k); };
+  for (const it of state.items){
+    const b = get(it.date ? it.date.slice(0, 7) : '');
+    b.buy += it.qty * it.buy; b.pcs += it.qty;
+    it.sales.forEach((p, i) => {
+      const d = it.saleDates[i]; const s = get(d ? d.slice(0, 7) : '');
+      s.ca += p; s.sold++; s.margin += p - it.buy;
+    });
+  }
+  return m;
+}
+function monthHTML(title, sub, b, extra){
+  const benef = b.ca - b.buy;
+  return `<div class="month ${extra || ''}">
+    <div class="month-h"><div>${title}${sub ? `<small>${sub}</small>` : ''}</div>
+      <div class="b ${cls(benef)}"><small>💖 Bénéfice</small>${fmtSigned(benef)}</div></div>
+    <div class="mgrid">
+      <div>🛍️ Ventes<b>${fmt(b.ca)}</b>${plural(b.sold, 'vendue')}</div>
+      <div>💸 Achats<b>${fmt(b.buy)}</b>${plural(b.pcs, 'pièce')}</div>
+      <div>🌸 Marge<b class="${cls(b.margin)}">${fmtSigned(b.margin)}</b>${pct(b.margin, b.ca)}</div>
+      <div>🧺 Vente moyenne<b>${b.sold ? fmt(b.ca / b.sold) : '–'}</b>&nbsp;</div>
+    </div>
+  </div>`;
+}
+function renderMonths(){
+  const m = monthBuckets();
+  const keys = [...m.keys()].filter(k => k).sort().reverse();
+  const years = [...new Set(keys.map(k => k.slice(0, 4)))];
+  const undated = m.get('');
+  if (!years.includes(statYear)) statYear = years[0] || null;
+  $('years').innerHTML = years.length > 1
+    ? years.map(y => `<button type="button" class="small ${y === statYear ? 'on' : ''}" data-y="${y}">${y}</button>`).join('') : '';
+  let html = '';
+  if (statYear){
+    const ks = keys.filter(k => k.startsWith(statYear));
+    const tot = { buy:0, pcs:0, ca:0, sold:0, margin:0 };
+    ks.forEach(k => { const b = m.get(k); for (const x in tot) tot[x] += b[x]; });
+    html += monthHTML('✨ Total ' + statYear, ks.length + ' mois avec activité', tot, 'total');
+    html += ks.map(k => monthHTML(monthName(k), k.slice(0, 4), m.get(k))).join('');
+  }
+  if (undated && (undated.pcs || undated.sold)){
+    html += monthHTML('🕰️ Sans date', 'Ajoute la date d\'achat avec ✏️ Modifier, et touche une vente pour la dater', undated);
+  }
+  $('months').innerHTML = html || '<div class="fam-empty">Pas encore d\'achats ni de ventes 🐰</div>';
+}
+$('years').addEventListener('click', e => { const b = e.target.closest('button[data-y]'); if (!b) return; statYear = b.dataset.y; renderMonths(); });
+
 function renderFamilySelect(){
   const sel = $('family');
   const cur = sel.value;
@@ -383,12 +504,15 @@ function renderFamilySelect(){
 function itemHTML(it){
   const c = calcItem(it);
   const ph = it.photo ? `<div class="item-ph has" style="background-image:url('${it.photo}')"></div>` : '<div class="item-ph">🎀</div>';
-  const sales = it.sales.length ? 'Ventes : ' + it.sales.map(fmt).join(' · ') : 'Pas encore de vente';
+  const sales = it.sales.length
+    ? '<span class="lbl">Ventes :</span>' + it.sales.map((p, i) => { const d = it.saleDates[i];
+        return `<button type="button" class="chip ${d ? '' : 'nodate'}" data-act="sdate" data-i="${i}" title="Changer la date">${fmt(p)} · ${d ? shortDate(d) : 'date ?'}</button>`; }).join('')
+    : '<span class="lbl">Pas encore de vente</span>';
   return `<div class="item" data-id="${esc(it.id)}">
     <div class="item-top">${ph}
       <div class="item-info">
         <h4>${esc(it.name)}</h4>
-        <div class="meta">${fmt(it.buy)} / pièce · ${it.qty} achetée${it.qty > 1 ? 's' : ''} · ${c.sold} vendue${c.sold > 1 ? 's' : ''} · ${c.stock} en stock</div>
+        <div class="meta">${it.date ? '🗓️ ' + shortDate(it.date) + ' · ' : ''}${fmt(it.buy)} / pièce · ${it.qty} achetée${it.qty > 1 ? 's' : ''} · ${c.sold} vendue${c.sold > 1 ? 's' : ''} · ${c.stock} en stock</div>
         <div class="pills">
           <span class="pill ${cls(c.net)}">Résultat ${fmtSigned(c.net)}</span>
           <span class="pill ${cls(c.margin)}">Marge ${fmtSigned(c.margin)}${c.ca > 0 ? ' (' + pct(c.margin, c.ca) + ')' : ''}</span>
@@ -396,7 +520,7 @@ function itemHTML(it){
         </div>
       </div>
     </div>
-    <div class="sales">${sales}</div>
+    <div class="chips">${sales}</div>
     ${c.stock > 0 ? `<div class="sell">
         <input type="text" inputmode="decimal" placeholder="Prix vendu (€)" data-price aria-label="Prix vendu">
         <button type="button" class="primary" data-act="sell">💸 Vendu</button>
@@ -410,22 +534,34 @@ function itemHTML(it){
 }
 
 function renderList(){
-  const html = state.families.map(f => {
+  const q = norm(query.trim());
+  let found = 0;
+  const html = state.families.map((f, fi) => {
     const items = state.items.filter(i => i.family === f);
     const t = sum(items);
-    return `<div class="fam">
-      <div class="fam-head">
-        <h3>🌸 ${esc(f)} <span>${items.length} article${items.length > 1 ? 's' : ''}</span></h3>
+    let shown = items;
+    if (q){
+      if (!norm(f).includes(q)) shown = items.filter(i => norm(i.name).includes(q));
+      if (!shown.length) return '';
+      found += shown.length;
+    }
+    const open = q || openFams.has(f);
+    return `<div class="fam ${open ? 'open' : ''}" data-f="${fi}">
+      <div class="fam-head" role="button" tabindex="0" aria-expanded="${open ? 'true' : 'false'}">
+        <h3>🌸 ${esc(f)} <span>${plural(items.length, 'article')} <i class="chev">▸</i></span></h3>
         <div class="fam-nums">
           <div>Résultat<b>${fmtSigned(t.net)}</b></div>
           <div>Marge<b>${fmtSigned(t.margin)}</b>${t.ca > 0 ? pct(t.margin, t.ca) : ''}</div>
           <div>Stock<b>${t.stock} pce${t.stock > 1 ? 's' : ''}</b>${fmt(t.stockValue)}</div>
         </div>
       </div>
-      ${items.length ? items.map(itemHTML).join('') : '<div class="fam-empty">Aucun article pour l\'instant 🐰</div>'}
+      <div class="fam-body">${shown.length ? shown.map(itemHTML).join('') : '<div class="fam-empty">Aucun article pour l\'instant 🐰</div>'}</div>
     </div>`;
   }).join('');
-  $('list').innerHTML = html || '<div class="card fam-empty">Commence par créer une famille et ajouter ton premier article 🧸</div>';
+  $('searchInfo').textContent = q ? (found ? plural(found, 'article') + ' trouvé' + (found > 1 ? 's' : '') + ' 🔎' : '') : '';
+  $('list').innerHTML = html || (q
+    ? '<div class="card fam-empty">Aucun article ne correspond à « ' + esc(query.trim()) + ' » 🐰</div>'
+    : '<div class="card fam-empty">Commence par créer une famille et ajouter ton premier article 🧸</div>');
 }
 
 function renderFamManager(){
@@ -439,7 +575,19 @@ function renderFamManager(){
   }).join('') : '<p class="hint">Aucune famille pour l\'instant.</p>';
 }
 
-function render(){ renderStats(); renderFamilySelect(); renderList(); renderFamManager(); }
+function render(){ renderStats(); renderMonths(); renderFamilySelect(); renderList(); renderFamManager(); }
+
+/* ---------- Recherche ---------- */
+$('search').addEventListener('input', () => { query = $('search').value; renderList(); });
+$('search').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('search').blur(); } });
+
+/* ---------- Plier / déplier les familles ---------- */
+function toggleFam(head){
+  const box = head.closest('.fam'); const f = state.families[+box.dataset.f]; if (f == null) return;
+  const open = !box.classList.contains('open');
+  box.classList.toggle('open', open); head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) openFams.add(f); else openFams.delete(f);
+}
 
 /* ---------- Familles ---------- */
 function addFamily(name){
@@ -461,6 +609,7 @@ $('famList').addEventListener('click', e => {
     if (!n || n === old) return;
     if (state.families.some((f, j) => j !== i && f.toLowerCase() === n.toLowerCase())) return toast('Ce nom existe déjà');
     state.families[i] = n;
+    if (openFams.delete(old)) openFams.add(n);
     state.items.forEach(it => { if (it.family === old) it.family = n; });
     save(); render(); toast('Famille renommée ✓');
   } else {
@@ -524,7 +673,7 @@ function compress(file){
 
 function resetForm(){
   editingId = null; formQty = 1;
-  $('name').value = ''; $('buy').value = '';
+  $('name').value = ''; $('buy').value = ''; $('date').value = today();
   setPhoto(''); renderQty();
   $('formTitle').textContent = '🧸 Ajouter un article';
   $('submitBtn').textContent = '💖 Ajouter l\'article';
@@ -542,23 +691,26 @@ $('form').addEventListener('submit', e => {
   if (!name) return toast('Donne un nom à l\'article 🌸');
   if (!family || family === '__new__' || !state.families.includes(family)) return toast('Choisis une famille 🎀');
   if (!isFinite(buy) || buy < 0) return toast('Indique le prix d\'achat 💶');
+  const date = validDate($('date').value);
   if (editingId){
     const it = state.items.find(i => i.id === editingId);
     if (it){
       if (qty < it.sales.length) return toast('Quantité trop petite : ' + it.sales.length + ' déjà vendues');
-      Object.assign(it, { name, family, buy, qty, photo: formPhoto });
+      Object.assign(it, { name, family, buy, qty, photo: formPhoto, date });
       toast('Article modifié ✓');
     }
   } else {
-    state.items.push({ id: uid(), name, family, buy, qty, photo: formPhoto, sales: [] });
+    state.items.push({ id: uid(), name, family, buy, qty, photo: formPhoto, date: date || today(), sales: [], saleDates: [] });
     toast('Article ajouté 💖');
   }
   $('family').dataset.last = family;
+  openFams.add(family);
   save(); resetForm(); render();
 });
 
 /* ---------- Actions sur les articles ---------- */
 $('list').addEventListener('click', e => {
+  const head = e.target.closest('.fam-head'); if (head) return toggleFam(head);
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const card = b.closest('.item'); const it = state.items.find(i => i.id === card.dataset.id); if (!it) return;
   const act = b.dataset.act;
@@ -567,18 +719,25 @@ $('list').addEventListener('click', e => {
     const p = parseNum(inp.value);
     if (!isFinite(p) || p < 0) { inp.focus(); return toast('Tape le prix vendu 💸'); }
     if (it.sales.length >= it.qty) return toast('Plus de stock pour cet article');
-    it.sales.push(p); save(); render(); toast('Vendu ' + fmt(p) + ' 🎉');
+    it.sales.push(p); it.saleDates.push(today()); save(); render(); toast('Vendu ' + fmt(p) + ' 🎉');
   } else if (act === 'undo'){
     if (!it.sales.length) return;
-    const p = it.sales.pop(); save(); render(); toast('Vente de ' + fmt(p) + ' annulée');
+    const p = it.sales.pop(); it.saleDates.pop(); save(); render(); toast('Vente de ' + fmt(p) + ' annulée');
   } else if (act === 'edit'){
     editingId = it.id;
     $('name').value = it.name; $('buy').value = String(it.buy).replace('.', ',');
-    $('family').value = it.family; formQty = it.qty; renderQty(); setPhoto(it.photo);
+    $('family').value = it.family; $('date').value = it.date || ''; formQty = it.qty; renderQty(); setPhoto(it.photo);
     $('formTitle').textContent = '✏️ Modifier l\'article';
     $('submitBtn').textContent = '💾 Enregistrer';
     $('cancelEdit').style.display = '';
     $('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (act === 'sdate'){
+    const i = +b.dataset.i; if (!(i >= 0 && i < it.sales.length)) return;
+    const cur = it.saleDates[i] || today();
+    const v = prompt('Date de la vente à ' + fmt(it.sales[i]) + ' (JJ/MM/AAAA) :', frDate(cur));
+    if (v == null) return;
+    const d = parseFrDate(v); if (!d) return toast('Date non reconnue, ex. 05/11/2026');
+    it.saleDates[i] = d; save(); render(); toast('Date de vente : ' + shortDate(d) + ' ✓');
   } else if (act === 'del'){
     if (!confirm('Supprimer « ' + it.name + ' » ?')) return;
     state.items = state.items.filter(i => i !== it);
@@ -587,6 +746,7 @@ $('list').addEventListener('click', e => {
   }
 });
 $('list').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('fam-head')){ e.preventDefault(); return toggleFam(e.target); }
   if (e.key === 'Enter' && e.target.matches('[data-price]')){ e.preventDefault(); e.target.closest('.item').querySelector('[data-act=sell]').click(); }
 });
 
@@ -625,7 +785,7 @@ $('importInput').addEventListener('change', async e => {
 window.addEventListener('pagehide', () => { if (saveTimer){ clearTimeout(saveTimer); lsSet(JSON.stringify(state)); doSave(); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer){ clearTimeout(saveTimer); saveTimer = null; lsSet(JSON.stringify(state)); doSave(); } });
 
-load().then(() => { renderQty(); render(); });
+load().then(() => { renderQty(); $('date').value = today(); render(); });
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
