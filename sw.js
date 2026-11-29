@@ -1,5 +1,5 @@
 // Lilélo – service worker : fonctionne hors connexion
-const CACHE = 'lilelo-v1';
+const CACHE = 'lilelo-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
